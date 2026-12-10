@@ -105,6 +105,7 @@ This table summarizes the variables that are contained in dataframes generated f
 | `wave` | user | string |
 | `year` | `cmintvw` | numeric |
 | `month` | `cmintvw` | ordinal |
+| `mode` | `ftfmode` <br> `device_type` | Categorical | 1 = In-person <br> 2 = Computer <br> 3 = Mobile
 
 [back to Table of Contents](#toc)
 
