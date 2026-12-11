@@ -5,7 +5,7 @@ output: html_document
 
 ## childfree 0.0.7
 
-* 
+* added data collection mode variable to `nsfg`
 
 ## childfree 0.0.6
 

@@ -577,6 +577,17 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                                                                 "July", "August", "September", "October", "November", "December"),
                         ordered = TRUE)
 
+    #Survey mode
+    if (year!=2022) {dat$mode <- NA}
+    if (year==2022) {
+      dat$mode <- NA
+      dat$mode[which(raw$FTFMODE==1)] <- 1  #In-person
+      dat$mode[which(raw$DEVICE_TYPE=="PC")] <- 2  #Computer
+      dat$mode[which(raw$DEVICE_TYPE=="Mobile")] <- 3  #Mobile
+      dat$mode[which(raw$DEVICE_TYPE=="Tablet")] <- 3  #Mobile
+      dat$mode <- factor(dat$mode, levels = c(1,2,3), labels = c("In-person", "Computer", "Mobile"))
+    }
+    
     #Source file
     if (year==2002) {dat$file <- "2002FemResp.dat"}
     if (year==2006) {dat$file <- "2006_2010_FemRespData.dat"}
@@ -596,7 +607,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                     "sex", "lgbt", "race", "hispanic", "age", "education", "partnered", "residence", "employed", "inschool", "health",  #Demographics
                     "momeduc", "nuclear", "mom", "dad", "maltreatment", "dysfunction", #Childhood
                     "religion", "bother", #Attitude
-                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month")]  #Design
+                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month", "mode")]  #Design
     }
 
     if (!keep_source) {
@@ -604,7 +615,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                     "sex", "lgbt", "race", "hispanic", "age", "education", "partnered", "residence", "employed", "inschool", "health",  #Demographics
                     "momeduc", "nuclear", "mom", "dad", "maltreatment", "dysfunction", #Childhood
                     "religion", "bother", #Attitude
-                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month")]  #Design
+                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month", "mode")]  #Design
     }
 
     #Start data file, or append to existing data file
@@ -1136,6 +1147,17 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                                                                 "July", "August", "September", "October", "November", "December"),
                         ordered = TRUE)
 
+    #Survey mode
+    if (year!=2022) {dat$mode <- NA}
+    if (year==2022) {
+      dat$mode <- NA
+      dat$mode[which(raw$FTFMODE==1)] <- 1  #In-person
+      dat$mode[which(raw$DEVICE_TYPE=="PC")] <- 2  #Computer
+      dat$mode[which(raw$DEVICE_TYPE=="Mobile")] <- 3  #Mobile
+      dat$mode[which(raw$DEVICE_TYPE=="Tablet")] <- 3  #Mobile
+      dat$mode <- factor(dat$mode, levels = c(1,2,3), labels = c("In-person", "Computer", "Mobile"))
+    }
+    
     #Source file
     if (year==2002) {dat$file <- "2002Male.dat"}
     if (year==2006) {dat$file <- "2006_2010_Male.dat"}
@@ -1155,7 +1177,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                     "sex", "lgbt", "race", "hispanic", "age", "education", "partnered", "residence", "employed", "inschool", "health",  #Demographics
                     "momeduc", "nuclear", "mom", "dad", "maltreatment", "dysfunction", #Childhood
                     "religion", "bother", #Attitude
-                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month")]  #Design
+                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month", "mode")]  #Design
     }
 
     if (!keep_source) {
@@ -1163,7 +1185,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                     "sex", "lgbt", "race", "hispanic", "age", "education", "partnered", "residence", "employed", "inschool", "health",  #Demographics
                     "momeduc", "nuclear", "mom", "dad", "maltreatment", "dysfunction", #Childhood
                     "religion", "bother", #Attitude
-                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month")]  #Design
+                    "id", "country", "weight", "cluster", "stratum", "file", "survey", "wave", "year", "month", "mode")]  #Design
     }
 
     #Append to existing data file from female respondent loop
