@@ -3,6 +3,10 @@ title: "NEWS"
 output: html_document
 ---
 
+## childfree 0.0.8
+
+* 
+
 ## childfree 0.0.7
 
 * added data collection mode variable to `nsfg`
