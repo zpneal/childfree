@@ -1,6 +1,6 @@
 #' Read and recode National Survey of Family Growth (NSFG) data
 #'
-#' @param years vector: a numeric vector containing the starting year of NSFG waves to include (2002, 2006, 2011, 2013, 2015, 2017, 2022)
+#' @param years vector: a numeric vector containing the starting year of NSFG waves to include (2002, 2006, 2011, 2013, 2015, 2017, 2022, 2024)
 #' @param nonbio boolean: should non-biological children be included
 #' @param keep_source boolean: keep the raw variables used to construct \code{want_cf} and \code{famstat}
 #' @param progress boolean: display a progress bar
@@ -49,7 +49,7 @@
 #' }
 nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
 
-  if (!all(years %in%c(2002, 2006, 2011, 2013, 2015, 2017, 2022))) {stop("Only the following NSFG years are available: 2002, 2006, 2011, 2013, 2015, 2017, 2022")}  #Check for valid years
+  if (!all(years %in%c(2002, 2006, 2011, 2013, 2015, 2017, 2022, 2024))) {stop("Only the following NSFG years are available: 2002, 2006, 2011, 2013, 2015, 2017, 2022, 2024")}  #Check for valid years
   years <- sort(years)  #Put years in order
 
   if (progress) {message("Processing NSFG data files -")}
@@ -111,12 +111,19 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       raw <- tryCatch(utils::download.file(url, destfile = temp, quiet = TRUE),
                       error = function(e) {message("Download timed out; Try `options(timeout = 300)`"); return(NULL)})
       if (is.null(raw)) {data <- NULL; return(data)} else {raw <- utils::read.csv(unz(temp, "NSFG_2022_2023_FemRespPUFData.csv"), header = TRUE)}
-      }
+    }
+    if (year==2024) {
+      url <- "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/NSFG/NSFG-2024-2025-FemRespPUFData.zip"
+      temp <- tempfile()
+      raw <- tryCatch(utils::download.file(url, destfile = temp, quiet = TRUE),
+                      error = function(e) {message("Download timed out; Try `options(timeout = 300)`"); return(NULL)})
+      if (is.null(raw)) {data <- NULL; return(data)} else {raw <- utils::read.csv(unz(temp, "NSFG-2024-2025-FemRespPUFData.csv"), header = TRUE)}
+    }
 
     #Initialize dataframe with id variable
     if (year==2002) {dat <- data.frame(id = as.character(substring(raw,1,12)))}
     if (year==2006 | year==2011 | year==2013 | year==2015 | year==2017) {dat <- data.frame(id = as.character(substring(raw,1,5)))}
-    if (year==2022) {dat <- data.frame(id = raw$CaseID)}
+    if (year==2022 | year==2024) {dat <- data.frame(id = raw$CaseID)}
 
     #### Family Status ####
     #Source variables
@@ -186,7 +193,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$anykids <- NA
       dat$intent <- as.numeric(substring(raw,3734,3734)) #Intent for children: 1 = Yes, 2 = No, 3 = Don't know
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       dat$parity <- raw$PARITY #Number of live births
       dat$otherkid <- raw$OTHERKID #Any non-biological children: 1 = Yes, 5 = No, 7 = Not asked, 8 = Refused, 9 = Don't know
       dat$otachil <- NA
@@ -214,7 +221,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$age <- as.numeric(substring(raw,3707,3708))}
     if (year==2015) {dat$age <- as.numeric(substring(raw,3227,3228))}
     if (year==2017) {dat$age <- as.numeric(substring(raw,2822,2823))}
-    if (year==2022) {dat$age <- raw$AGER}
+    if (year==2022 | year==2024) {dat$age <- raw$AGER}
 
     #Constructed variables
     dat$behavior <- NA
@@ -288,7 +295,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$b[is.na(dat$b)] <- 0  #Code missing as zero
       dat$orient <- dat$a + dat$b  #Combine versions a and b
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       dat$orient <- raw$ORIENT  #1 gay, 2 straight, 3 bi, 4 something else, 7 not asked, 8 refused, 9 don't know
       dat$orient[which(raw$ORIENT==1)] <- 2  #Recode gay as 2
       dat$orient[which(raw$ORIENT==2)] <- 1  #Recode straight as 1
@@ -308,7 +315,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$race <- as.numeric(substring(raw,10,10))
       dat$race <- factor(dat$race, levels = c(3,2,99,98,97,1,99), labels = c("White", "Black", "Hawaiian", "Asian", "American Indian", "Other", "Multi-racial"))
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       dat$race <- raw$RSCRRACE
       dat$race <- factor(dat$race, levels = c(3,2,99,98,97,1,99), labels = c("White", "Black", "Hawaiian", "Asian", "American Indian", "Other", "Multi-racial"))
     }
@@ -320,7 +327,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$hispanic <- as.numeric(substring(raw,3715,3715))}  #1 hispanic, 2 non-hispanic
     if (year==2015) {dat$hispanic <- as.numeric(substring(raw,3235,3235))}  #1 hispanic, 2 non-hispanic
     if (year==2017) {dat$hispanic <- as.numeric(substring(raw,2830,2830))}  #1 hispanic, 2 non-hispanic
-    if (year==2022) {dat$hispanic <- raw$HISPANIC}  #1 hispanic, 2 non-hispanic
+    if (year==2022 | year==2024) {dat$hispanic <- raw$HISPANIC}  #1 hispanic, 2 non-hispanic
     dat$hispanic[which(dat$hispanic==2)] <- 0  #Recode not-hispanic as 0
 
     #Age in years - Computed in family status section
@@ -343,7 +350,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$education[which(educ==14)] <- 7  #Doctor
       dat$education[which(educ==15)] <- 8  #Professional
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       educ <- raw$HIEDUC
       dat$education <- NA
       dat$education[which(educ<=2)] <- 1  #No high school
@@ -376,7 +383,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {partner <- as.numeric(substring(raw,3710,3710))}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
     if (year==2015) {partner <- as.numeric(substring(raw,3230,3230))}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
     if (year==2017) {partner <- as.numeric(substring(raw,2825,2825))}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
-    if (year==2022) {partner <- raw$RMARITAL}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
+    if (year==2022 | year==2024) {partner <- raw$RMARITAL}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
     dat$partnered <- NA
     dat$partnered[which(partner==6)] <- 1  #Single, never married
     dat$partnered[which(partner==1 | partner==2)] <- 2  #Currently partnered
@@ -390,7 +397,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$metro <- as.numeric(substring(raw,5016,5016))}
     if (year==2015) {dat$metro <- as.numeric(substring(raw,4454,4454))}
     if (year==2017) {dat$metro <- as.numeric(substring(raw,3772,3772))}
-    if (year==2022) {dat$metro <- raw$METRO}
+    if (year==2022 | year==2024) {dat$metro <- raw$METRO}
     dat$residence <- NA
     dat$residence[which(dat$metro==1)] <- 4  #Principal city of MSA = Urban
     dat$residence[which(dat$metro==2)] <- 3  #Other part of MSA = Suburb
@@ -404,7 +411,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$rwrkst <- as.numeric(substring(raw,3461,3461))}
     if (year==2015) {dat$rwrkst <- as.numeric(substring(raw,3008,3008))}
     if (year==2017) {dat$rwrkst <- as.numeric(substring(raw,2663,2663))}
-    if (year==2022) {dat$rwrkst <- raw$RWRKST}
+    if (year==2022 | year==2024) {dat$rwrkst <- raw$RWRKST}
     dat$employed <- NA
     dat$employed[which(dat$rwrkst==1)] <- 1  #Employed
     dat$employed[which(dat$rwrkst==5)] <- 0  #Not employed
@@ -414,7 +421,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2002 | year==2011) {dat$goschol <- as.numeric(substring(raw,41,41))}
     if (year==2013) {dat$goschol <- as.numeric(substring(raw,38,38))}
     if (year==2015 | year==2017) {dat$goschol <- as.numeric(substring(raw,34,34))}
-    if (year==2022) {dat$goscho <- NA}
+    if (year==2022 | year==2024) {dat$goscho <- NA}
     dat$inschool <- NA
     dat$inschool[which(dat$goschol==1)] <- 1  #In school
     dat$inschool[which(dat$goschol==5)] <- 0  #Not in school
@@ -426,7 +433,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$health <- as.numeric(substring(raw, 3493, 3493))}
     if (year==2015) {dat$health <- as.numeric(substring(raw, 3029, 3029))}
     if (year==2017) {dat$health <- as.numeric(substring(raw, 2684, 2684))}
-    if (year==2022) {dat$health <- raw$GENHEALT}
+    if (year==2022 | year==2024) {dat$health <- raw$GENHEALT}
     dat$health[which(dat$health>5)] <- NA  #Missing codes
     dat$health <- 6 - dat$health  #Reverse code
     dat$health <- factor(dat$health, levels = c(1:5), labels = c("Poor", "Fair", "Good", "Very good", "Excellent"), ordered = TRUE)
@@ -439,7 +446,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$momeduc <- as.numeric(substring(raw,3731,3732))}
     if (year==2015) {dat$momeduc <- as.numeric(substring(raw,3250,3251))}
     if (year==2017) {dat$momeduc <- as.numeric(substring(raw,2844,2845))}
-    if (year==2022) {dat$momeduc <- raw$EDUCMOM}
+    if (year==2022 | year==2024) {dat$momeduc <- raw$EDUCMOM}
     dat$momeduc[which(dat$momeduc>4)] <- NA  #Missing codes
     dat$momeduc <- factor(dat$momeduc, levels = c(1:4), labels = c("Less than high school", "High school", "Some college", "BA or higher"), ordered = TRUE)
 
@@ -450,7 +457,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$nuclear <- as.numeric(substring(raw,3729,3729))}
     if (year==2015) {dat$nuclear <- as.numeric(substring(raw,3248,3248))}
     if (year==2017) {dat$nuclear <- as.numeric(substring(raw,2842,2842))}
-    if (year==2022) {dat$nuclear <- raw$INTCTFAM}
+    if (year==2022 | year==2024) {dat$nuclear <- raw$INTCTFAM}
     dat$nuclear[which(dat$nuclear==2)] <- 0  #Not nuclear
     dat$nuclear[which(dat$nuclear!=0 & dat$nuclear!=1)] <- NA
 
@@ -461,7 +468,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$mom <- as.numeric(substring(raw,91,91))}
     if (year==2015) {dat$mom <- as.numeric(substring(raw,69,69))}
     if (year==2017) {dat$mom <- as.numeric(substring(raw,69,69))}
-    if (year==2022) {dat$mom <- raw$WOMRASDU}
+    if (year==2022 | year==2024) {dat$mom <- raw$WOMRASDU}
     dat$mom[which(dat$mom>3)] <- NA  #Missing code
     dat$mom[which(dat$nuclear==1)] <- 1  #If from nuclear family, woman who raised was biological
     dat$mom <- factor(dat$mom, levels = c(1:3), labels = c("Biological", "Other", "None"), ordered = FALSE)
@@ -473,14 +480,14 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$dad <- as.numeric(substring(raw,97,97))}
     if (year==2015) {dat$dad <- as.numeric(substring(raw,75,75))}
     if (year==2017) {dat$dad <- as.numeric(substring(raw,75,75))}
-    if (year==2022) {dat$dad <- raw$MANRASDU}
+    if (year==2022 | year==2024) {dat$dad <- raw$MANRASDU}
     dat$dad[which(dat$dad>4)] <- NA  #Missing code
     dat$dad[which(dat$dad==4)] <- 2  #Combine "stepfather" and "other" in one category
     dat$dad[which(dat$nuclear==1)] <- 1  #If from nuclear family, man who raised was biological
     dat$dad <- factor(dat$dad, levels = c(1:3), labels = c("Biological", "Other", "None"), ordered = FALSE)
 
     #Adverse Childhood Experiences (ACEs) indicators
-    if (year == 2022) {
+    if (year == 2022 | year==2024) {
       dat$maltreatment <- NA  #Sometimes experienced emotional or physical abuse, had unmet needs, did not feel loved, or witnessed IPV
       dat$maltreatment[which(raw$EMOTABUSE<=2 & raw$PHYSABUSE<=2 & raw$REVEMOTNEG>=4 & raw$REVPHYSNEG>=4 & raw$WITNESSIPV<=2)] <- 0
       dat$maltreatment[which(raw$EMOTABUSE>=3 | raw$PHYSABUSE>=3 | raw$REVEMOTNEG<=3 | raw$REVPHYSNEG<=3 | raw$WITNESSIPV>=3)] <- 1
@@ -501,7 +508,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {rel <- as.numeric(substring(raw,5017,5017))}  #1 none, 2 catholic, 3 protestant, 4 other
     if (year==2015) {rel <- as.numeric(substring(raw,4455,4455))}  #1 none, 2 catholic, 3 protestant, 4 other
     if (year==2017) {rel <- as.numeric(substring(raw,3773,3773))}  #1 none, 2 catholic, 3 protestant, 4 other
-    if (year==2022) {rel <- raw$RELIGION}  #1 none, 2 catholic, 3 protestant, 4 other
+    if (year==2022 | year==2024) {rel <- raw$RELIGION}  #1 none, 2 catholic, 3 protestant, 4 other
     dat$religion <- NA
     dat$religion[which(rel==1)] <- 1  #None
     dat$religion[which(rel==2)] <- 2  #Catholic
@@ -516,7 +523,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$bother <- as.numeric(substring(raw,3486,3486))}
     if (year==2015) {dat$bother <- as.numeric(substring(raw,3027,3027))}
     if (year==2017) {dat$bother <- as.numeric(substring(raw,2682,2682))}
-    if (year==2022) {dat$bother <- raw$CHBOTHER}
+    if (year==2022 | year==2024) {dat$bother <- raw$CHBOTHER}
     dat$bother <- factor(dat$bother, levels = c(4,3,2,1), labels = c("Not at all", "A little", "Some", "A great deal"), ordered = TRUE)
 
     #### Design ####
@@ -533,6 +540,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2015) {dat$weight <- as.numeric(substring(raw,4470,4486))}
     if (year==2017) {dat$weight <- as.numeric(substring(raw,3787,3803))}
     if (year==2022) {dat$weight <- raw$WGT2022_2023}
+    if (year==2024) {dat$weight <- raw$WGT2024_2025}
 
     #Cluster
     if (year==2002) {dat$cluster <- as.numeric(substring(raw,4891,4891))}
@@ -541,7 +549,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$cluster <- as.numeric(substring(raw,5048,5048))}
     if (year==2015) {dat$cluster <- as.numeric(substring(raw,4486,4486))}
     if (year==2017) {dat$cluster <- as.numeric(substring(raw,3803,3803))}
-    if (year==2022) {dat$cluster <- raw$VECL}
+    if (year==2022 | year==2024) {dat$cluster <- raw$VECL}
 
     #Stratum
     if (year==2002) {dat$stratum <- as.numeric(substring(raw,4892,4893))}
@@ -550,7 +558,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$stratum <- as.numeric(substring(raw,5049,5051))}
     if (year==2015) {dat$stratum <- as.numeric(substring(raw,4487,4489))}
     if (year==2017) {dat$stratum <- as.numeric(substring(raw,3804,3806))}
-    if (year==2022) {dat$stratum <- raw$VEST}
+    if (year==2022 | year==2024) {dat$stratum <- raw$VEST}
 
     #Wave
     if (year==2002) {dat$wave <- "2002"}
@@ -560,6 +568,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2015) {dat$wave <- "2015-2017"}
     if (year==2017) {dat$wave <- "2017-2019"}
     if (year==2022) {dat$wave <- "2022-2023"}
+    if (year==2024) {dat$wave <- "2024-2025"}
 
     #Year of data collection
     if (year==2002) {dat$cmintvw <- as.numeric(substring(raw,4894,4897))}
@@ -568,7 +577,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$cmintvw <- as.numeric(substring(raw,5052,5055))}
     if (year==2015) {dat$cmintvw <- as.numeric(substring(raw,4490,4493))}
     if (year==2017) {dat$cmintvw <- as.numeric(substring(raw,3807,3810))}
-    if (year==2022) {dat$cmintvw <- raw$CMINTVW}
+    if (year==2022 | year==2024) {dat$cmintvw <- raw$CMINTVW}
     dat$year <- 1900+floor((dat$cmintvw-1)/12)
 
     #Month of data collection
@@ -578,16 +587,16 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                         ordered = TRUE)
 
     #Survey mode
-    if (year!=2022) {dat$mode <- NA}
-    if (year==2022) {
+    if (year!=2022) {dat$mode <- 1}
+    if (year==2022 | year==2024) {
       dat$mode <- NA
       dat$mode[which(raw$FTFMODE==1)] <- 1  #In-person
       dat$mode[which(raw$DEVICE_TYPE=="PC")] <- 2  #Computer
       dat$mode[which(raw$DEVICE_TYPE=="Mobile")] <- 3  #Mobile
       dat$mode[which(raw$DEVICE_TYPE=="Tablet")] <- 3  #Mobile
-      dat$mode <- factor(dat$mode, levels = c(1,2,3), labels = c("In-person", "Computer", "Mobile"))
     }
-    
+    dat$mode <- factor(dat$mode, levels = c(1,2,3), labels = c("In-person", "Computer", "Mobile"))
+
     #Source file
     if (year==2002) {dat$file <- "2002FemResp.dat"}
     if (year==2006) {dat$file <- "2006_2010_FemRespData.dat"}
@@ -596,6 +605,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2015) {dat$file <- "2015_2017_FemRespData.dat"}
     if (year==2017) {dat$file <- "2017_2019_FemRespData.dat"}
     if (year==2022) {dat$file <- "NSFG_2022_2023_FemRespPUFData.csv"}
+    if (year==2024) {dat$file <- "NSFG_2024_2025_FemRespPUFData.csv"}
 
     #Source survey
     dat$survey <- "NSFG"
@@ -679,11 +689,18 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                       error = function(e) {message("Download timed out; Try `options(timeout = 300)`"); return(NULL)})
       if (is.null(raw)) {data <- NULL; return(data)} else {raw <- utils::read.csv(unz(temp, "NSFG_2022_2023_MaleRespPUFData.csv"), header = TRUE)}
     }
+    if (year==2024) {
+      url <- "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/NSFG/NSFG-2024-2025-MaleRespPUFData.zip"
+      temp <- tempfile()
+      raw <- tryCatch(utils::download.file(url, destfile = temp, quiet = TRUE),
+                      error = function(e) {message("Download timed out; Try `options(timeout = 300)`"); return(NULL)})
+      if (is.null(raw)) {data <- NULL; return(data)} else {raw <- utils::read.csv(unz(temp, "NSFG-2024-2025-MaleRespPUFData.csv"), header = TRUE)}
+    }
 
     #Initialize dataframe with id variable
     if (year==2002) {dat <- data.frame(id = as.character(substring(raw,1,12)))}
     if (year==2006 | year==2011 | year==2013 | year==2015 | year==2017) {dat <- data.frame(id = as.character(substring(raw,1,5)))}
-    if (year==2022) {dat <- data.frame(id = raw$CaseID)}
+    if (year==2022 | year==2024) {dat <- data.frame(id = raw$CaseID)}
 
     #### Family Status ####
     #Source variables
@@ -753,7 +770,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$otherkid <- NA
       dat$intent <- as.numeric(substring(raw,4018,4018)) #Intent for children: 1 = Yes, 2 = No, 3 = Don't know
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       dat$parity <- NA
       dat$anykids <- raw$ANYKIDS #Any biological or adopted children: 1 = Yes, 5 = No
       dat$anykids[which(dat$anykids==5)] <- 0  #Recode for consistency with past waves
@@ -780,7 +797,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$age <- as.numeric(substring(raw,4074,4075))}
     if (year==2015) {dat$age <- as.numeric(substring(raw,3781,3782))}
     if (year==2017) {dat$age <- as.numeric(substring(raw,3692,3693))}
-    if (year==2022) {dat$age <- raw$AGER}
+    if (year==2022 | year==2024) {dat$age <- raw$AGER}
 
     #Constructed variables
     dat$behavior <- NA
@@ -854,7 +871,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$b[is.na(dat$b)] <- 0  #Code missing as zero
       dat$orient <- dat$a + dat$b  #Combine versions a and b
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       dat$orient <- raw$ORIENT  #1 gay, 2 straight, 3 bi, 4 something else, 7 not asked, 8 refused, 9 don't know
       dat$orient[which(raw$ORIENT==1)] <- 2  #Recode gay as 2
       dat$orient[which(raw$ORIENT==2)] <- 1  #Recode straight as 1
@@ -874,7 +891,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$race <- as.numeric(substring(raw,10,10))
       dat$race <- factor(dat$race, levels = c(3,2,99,98,97,1,99), labels = c("White", "Black", "Hawaiian", "Asian", "American Indian", "Other", "Multi-racial"))
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       dat$race <- raw$RSCRRACE
       dat$race <- factor(dat$race, levels = c(3,2,99,98,97,1,99), labels = c("White", "Black", "Hawaiian", "Asian", "American Indian", "Other", "Multi-racial"))
     }
@@ -886,7 +903,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$hispanic <- as.numeric(substring(raw,4082,4082))}  #1 hispanic, 2 non-hispanic
     if (year==2015) {dat$hispanic <- as.numeric(substring(raw,3789,3789))}  #1 hispanic, 2 non-hispanic
     if (year==2017) {dat$hispanic <- as.numeric(substring(raw,3700,3700))}  #1 hispanic, 2 non-hispanic
-    if (year==2022) {dat$hispanic <- raw$HISPANIC}  #1 hispanic, 2 non-hispanic
+    if (year==2022 | year==2024) {dat$hispanic <- raw$HISPANIC}  #1 hispanic, 2 non-hispanic
     dat$hispanic[which(dat$hispanic==2)] <- 0  #Recode not-hispanic as 0
 
     #Age in years - Computed in family status section
@@ -909,7 +926,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
       dat$education[which(educ==14)] <- 7  #Doctor
       dat$education[which(educ==15)] <- 8  #Professional
     }
-    if (year==2022) {
+    if (year==2022 | year==2024) {
       educ <- raw$HIEDUC
       dat$education <- NA
       dat$education[which(educ<=2)] <- 1  #No high school
@@ -942,7 +959,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {partner <- as.numeric(substring(raw,4077,4077))}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
     if (year==2015) {partner <- as.numeric(substring(raw,3784,3784))}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
     if (year==2017) {partner <- as.numeric(substring(raw,3695,3695))}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
-    if (year==2022) {partner <- raw$RMARITAL}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
+    if (year==2022 | year==2024) {partner <- raw$RMARITAL}  #1 currently, 2 partnered, 3 widowed, 4 divorced, 5 separated, 6 never
     dat$partnered <- NA
     dat$partnered[which(partner==6)] <- 1  #Single, never married
     dat$partnered[which(partner==1 | partner==2)] <- 2  #Currently partnered
@@ -956,7 +973,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$metro <- as.numeric(substring(raw,4421,4421))}
     if (year==2015) {dat$metro <- as.numeric(substring(raw,4111,4111))}
     if (year==2017) {dat$metro <- as.numeric(substring(raw,4030,4030))}
-    if (year==2022) {dat$metro <- raw$METRO}
+    if (year==2022 | year==2024) {dat$metro <- raw$METRO}
     dat$residence <- NA
     dat$residence[which(dat$metro==1)] <- 4  #Principal city of MSA = Urban
     dat$residence[which(dat$metro==2)] <- 3  #Other part of MSA = Suburb
@@ -970,7 +987,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$rwrkst <- as.numeric(substring(raw,3787,3787))}
     if (year==2015) {dat$rwrkst <- as.numeric(substring(raw,3514,3514))}
     if (year==2017) {dat$rwrkst <- as.numeric(substring(raw,3488,3488))}
-    if (year==2022) {dat$rwrkst <- raw$RWRKST}
+    if (year==2022 | year==2024) {dat$rwrkst <- raw$RWRKST}
     dat$employed <- NA
     dat$employed[which(dat$rwrkst==1)] <- 1  #Employed
     dat$employed[which(dat$rwrkst==5)] <- 0  #Not employed
@@ -980,7 +997,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2006) {dat$goschol <- as.numeric(substring(raw,34,34))}
     if (year==2013) {dat$goschol <- as.numeric(substring(raw,33,33))}
     if (year==2015 | year==2017) {dat$goschol <- as.numeric(substring(raw,29,29))}
-    if (year==2022) {dat$goschol <- NA}
+    if (year==2022 | year==2024) {dat$goschol <- NA}
     dat$inschool <- NA
     dat$inschool[which(dat$goschol==1)] <- 1  #In school
     dat$inschool[which(dat$goschol==5)] <- 0  #Not in school
@@ -992,7 +1009,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$health <- as.numeric(substring(raw, 3827, 3827))}
     if (year==2015) {dat$health <- as.numeric(substring(raw, 3542, 3542))}
     if (year==2017) {dat$health <- as.numeric(substring(raw, 3516, 3516))}
-    if (year==2022) {dat$health <- raw$GENHEALT}
+    if (year==2022 | year==2024) {dat$health <- raw$GENHEALT}
     dat$health[which(dat$health>5)] <- NA  #Missing codes
     dat$health <- 6 - dat$health  #Reverse code
     dat$health <- factor(dat$health, levels = c(1:5), labels = c("Poor", "Fair", "Good", "Very good", "Excellent"), ordered = TRUE)
@@ -1005,7 +1022,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$momeduc <- as.numeric(substring(raw,4098,4099))}
     if (year==2015) {dat$momeduc <- as.numeric(substring(raw,3714,3715))}
     if (year==2017) {dat$momeduc <- as.numeric(substring(raw,2844,2845))}
-    if (year==2022) {dat$momeduc <- raw$EDUCMOM}
+    if (year==2022 | year==2024) {dat$momeduc <- raw$EDUCMOM}
     dat$momeduc[which(dat$momeduc>4)] <- NA  #Missing codes
     dat$momeduc <- factor(dat$momeduc, levels = c(1:4), labels = c("Less than high school", "High school", "Some college", "BA or higher"), ordered = TRUE)
 
@@ -1016,7 +1033,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$nuclear <- as.numeric(substring(raw,4096,4096))}
     if (year==2015) {dat$nuclear <- as.numeric(substring(raw,3802,3802))}
     if (year==2017) {dat$nuclear <- as.numeric(substring(raw,3712,3712))}
-    if (year==2022) {dat$nuclear <- raw$INTCTFAM}
+    if (year==2022 | year==2024) {dat$nuclear <- raw$INTCTFAM}
     dat$nuclear[which(dat$nuclear==2)] <- 0  #Not nuclear
     dat$nuclear[which(dat$nuclear!=0 & dat$nuclear!=1)] <- NA
 
@@ -1027,7 +1044,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$mom <- as.numeric(substring(raw,86,86))}
     if (year==2015) {dat$mom <- as.numeric(substring(raw,64,64))}
     if (year==2017) {dat$mom <- as.numeric(substring(raw,64,64))}
-    if (year==2022) {dat$mom <- raw$WOMRASDU}
+    if (year==2022 | year==2024) {dat$mom <- raw$WOMRASDU}
     dat$mom[which(dat$mom>3)] <- NA  #Missing code
     dat$mom[which(dat$nuclear==1)] <- 1  #If from nuclear family, woman who raised was biological
     dat$mom <- factor(dat$mom, levels = c(1:3), labels = c("Biological", "Other", "None"), ordered = FALSE)
@@ -1039,14 +1056,14 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$dad <- as.numeric(substring(raw,92,92))}
     if (year==2015) {dat$dad <- as.numeric(substring(raw,70,70))}
     if (year==2017) {dat$dad <- as.numeric(substring(raw,70,70))}
-    if (year==2022) {dat$dad <- raw$MANRASDU}
+    if (year==2022 | year==2024) {dat$dad <- raw$MANRASDU}
     dat$dad[which(dat$dad>4)] <- NA  #Missing code
     dat$dad[which(dat$dad==4)] <- 2  #Combine "stepfather" and "other" in one category
     dat$dad[which(dat$nuclear==1)] <- 1  #If from nuclear family, man who raised was biological
     dat$dad <- factor(dat$dad, levels = c(1:3), labels = c("Biological", "Other", "None"), ordered = FALSE)
 
     #Adverse Childhood Experiences (ACEs) indicators
-    if (year == 2022) {
+    if (year == 2022 | year==2024) {
       #dat$maltreatment <- NA  #Sometimes experienced emotional or physical abuse, had unmet needs, did not feel loved, or witnessed IPV
       #dat$maltreatment[which(raw$EMOTABUSE<=2 & raw$PHYSABUSE<=2 & raw$REVEMOTNEG>=4 & raw$REVPHYSNEG>=4 & raw$WITNESSIPV<=2)] <- 0
       #dat$maltreatment[which(raw$EMOTABUSE>=3 | raw$PHYSABUSE>=3 | raw$REVEMOTNEG<=3 | raw$REVPHYSNEG<=3 | raw$WITNESSIPV>=3)] <- 1
@@ -1071,7 +1088,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {rel <- as.numeric(substring(raw,4422,4422))}  #1 none, 2 catholic, 3 protestant, 4 other
     if (year==2015) {rel <- as.numeric(substring(raw,4112,4112))}  #1 none, 2 catholic, 3 protestant, 4 other
     if (year==2017) {rel <- as.numeric(substring(raw,4031,4031))}  #1 none, 2 catholic, 3 protestant, 4 other
-    if (year==2022) {rel <- raw$RELIGION}  #1 none, 2 catholic, 3 protestant, 4 other
+    if (year==2022 | year==2024) {rel <- raw$RELIGION}  #1 none, 2 catholic, 3 protestant, 4 other
     dat$religion <- NA
     dat$religion[which(rel==1)] <- 1  #None
     dat$religion[which(rel==2)] <- 2  #Catholic
@@ -1086,7 +1103,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$bother <- as.numeric(substring(raw,3813,3813))}
     if (year==2015) {dat$bother <- as.numeric(substring(raw,3533,3533))}
     if (year==2017) {dat$bother <- as.numeric(substring(raw,3507,3507))}
-    if (year==2022) {dat$bother <- raw$CHBOTHER}
+    if (year==2022 | year==2024) {dat$bother <- raw$CHBOTHER}
     dat$bother <- factor(dat$bother, levels = c(4,3,2,1), labels = c("Not at all", "A little", "Some", "A great deal"), ordered = TRUE)
 
     #### Design ####
@@ -1103,6 +1120,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2015) {dat$weight <- as.numeric(substring(raw,4126,4141))}
     if (year==2017) {dat$weight <- as.numeric(substring(raw,4044,4059))}
     if (year==2022) {dat$weight <- raw$WGT2022_2023}
+    if (year==2024) {dat$weight <- raw$WGT2024_2025}
 
     #Cluster
     if (year==2002) {dat$cluster <- as.numeric(substring(raw,2945,2945))}
@@ -1111,7 +1129,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$cluster <- as.numeric(substring(raw,4452,4452))}
     if (year==2015) {dat$cluster <- as.numeric(substring(raw,4142,4142))}
     if (year==2017) {dat$cluster <- as.numeric(substring(raw,4060,4060))}
-    if (year==2022) {dat$cluster <- raw$VECL}
+    if (year==2022 | year==2024) {dat$cluster <- raw$VECL}
 
     #Stratum
     if (year==2002) {dat$stratum <- as.numeric(substring(raw,2946,2947))}
@@ -1120,7 +1138,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$stratum <- as.numeric(substring(raw,4453,4455))}
     if (year==2015) {dat$stratum <- as.numeric(substring(raw,4143,4145))}
     if (year==2017) {dat$stratum <- as.numeric(substring(raw,4061,4063))}
-    if (year==2022) {dat$stratum <- raw$VEST}
+    if (year==2022 | year==2024) {dat$stratum <- raw$VEST}
 
     #Wave
     if (year==2002) {dat$wave <- "2002"}
@@ -1130,6 +1148,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2015) {dat$wave <- "2015-2017"}
     if (year==2017) {dat$wave <- "2017-2019"}
     if (year==2022) {dat$wave <- "2022-2023"}
+    if (year==2024) {dat$wave <- "2024-2025"}
 
     #Year of data collection
     if (year==2002) {dat$cmintvw <- as.numeric(substring(raw,2948,2951))}
@@ -1138,7 +1157,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2013) {dat$cmintvw <- as.numeric(substring(raw,4456,4459))}
     if (year==2015) {dat$cmintvw <- as.numeric(substring(raw,4146,4149))}
     if (year==2017) {dat$cmintvw <- as.numeric(substring(raw,4064,4067))}
-    if (year==2022) {dat$cmintvw <- raw$CMINTVW}
+    if (year==2022 | year==2024) {dat$cmintvw <- raw$CMINTVW}
     dat$year <- 1900+floor((dat$cmintvw-1)/12)
 
     #Month of data collection
@@ -1148,16 +1167,16 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
                         ordered = TRUE)
 
     #Survey mode
-    if (year!=2022) {dat$mode <- NA}
-    if (year==2022) {
+    if (year!=2022) {dat$mode <- 1}
+    if (year==2022 | year==2024) {
       dat$mode <- NA
       dat$mode[which(raw$FTFMODE==1)] <- 1  #In-person
       dat$mode[which(raw$DEVICE_TYPE=="PC")] <- 2  #Computer
       dat$mode[which(raw$DEVICE_TYPE=="Mobile")] <- 3  #Mobile
       dat$mode[which(raw$DEVICE_TYPE=="Tablet")] <- 3  #Mobile
-      dat$mode <- factor(dat$mode, levels = c(1,2,3), labels = c("In-person", "Computer", "Mobile"))
     }
-    
+    dat$mode <- factor(dat$mode, levels = c(1,2,3), labels = c("In-person", "Computer", "Mobile"))
+
     #Source file
     if (year==2002) {dat$file <- "2002Male.dat"}
     if (year==2006) {dat$file <- "2006_2010_Male.dat"}
@@ -1166,6 +1185,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2015) {dat$file <- "2015_2017_MaleData.dat"}
     if (year==2017) {dat$file <- "2017_2019_MaleData.dat"}
     if (year==2022) {dat$file <- "NSFG_2022_2023_MaleRespPUFData.csv"}
+    if (year==2024) {dat$file <- "NSFG_2024_2025_MaleRespPUFData.csv"}
 
     #Source survey
     dat$survey <- "NSFG"
