@@ -7,7 +7,7 @@
 nsfg(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE)
 }
 \arguments{
-\item{years}{vector: a numeric vector containing the starting year of NSFG waves to include (2002, 2006, 2011, 2013, 2015, 2017, 2022)}
+\item{years}{vector: a numeric vector containing the starting year of NSFG waves to include (2002, 2006, 2011, 2013, 2015, 2017, 2022, 2024)}
 
 \item{nonbio}{boolean: should non-biological children be included}
 
