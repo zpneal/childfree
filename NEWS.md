@@ -5,7 +5,7 @@ output: html_document
 
 ## childfree 0.0.8
 
-* 
+* added support for 2024-2025 wave to `nsfg`
 
 ## childfree 0.0.7
 
