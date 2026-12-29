@@ -421,7 +421,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2002 | year==2011) {dat$goschol <- as.numeric(substring(raw,41,41))}
     if (year==2013) {dat$goschol <- as.numeric(substring(raw,38,38))}
     if (year==2015 | year==2017) {dat$goschol <- as.numeric(substring(raw,34,34))}
-    if (year==2022 | year==2024) {dat$goscho <- NA}
+    if (year==2022 | year==2024) {dat$goschol <- NA}
     dat$inschool <- NA
     dat$inschool[which(dat$goschol==1)] <- 1  #In school
     dat$inschool[which(dat$goschol==5)] <- 0  #Not in school
@@ -489,9 +489,17 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     #Adverse Childhood Experiences (ACEs) indicators
     if (year == 2022 | year==2024) {
       dat$maltreatment <- NA  #Sometimes experienced emotional or physical abuse, had unmet needs, did not feel loved, or witnessed IPV
-      dat$maltreatment[which(raw$EMOTABUSE<=2 & raw$PHYSABUSE<=2 & raw$REVEMOTNEG>=4 & raw$REVPHYSNEG>=4 & raw$WITNESSIPV<=2)] <- 0
-      dat$maltreatment[which(raw$EMOTABUSE>=3 | raw$PHYSABUSE>=3 | raw$REVEMOTNEG<=3 | raw$REVPHYSNEG<=3 | raw$WITNESSIPV>=3)] <- 1
-
+      dat$maltreatment[which((raw$EMOTABUSE==1 | raw$EMOTABUSE==2) &
+                             (raw$PHYSABUSE==1 | raw$PHYSABUSE==2) &
+                             (raw$REVEMOTNEG==4 | raw$REVEMOTNEG==5) & 
+                             (raw$REVPHYSNEG==4 | raw$REVPHYSNEG==5) &
+                             (raw$WITNESSIPV==1 | raw$WITNESSIPV==2))] <- 0
+      dat$maltreatment[which((raw$EMOTABUSE==3 | raw$EMOTABUSE==4 | raw$EMOTABUSE==5) |
+                             (raw$PHYSABUSE==3 | raw$PHYSABUSE==4 | raw$PHYSABUSE==5) |
+                             (raw$REVEMOTNEG==1 | raw$REVEMOTNEG==2 | raw$REVEMOTNEG==3) | 
+                             (raw$REVPHYSNEG==1 | raw$REVPHYSNEG==2 | raw$REVPHYSNEG==3) |
+                             (raw$WITNESSIPV==3 | raw$WITNESSIPV==4 | raw$WITNESSIPV==5))] <- 1
+      
       dat$dysfunction <- NA  #Had parent with substance use, mental health, or criminal justice issues
       dat$dysfunction[which(raw$LIVDRUGS==5 & raw$LIVDEPRESS==5 & raw$SEPJAIL==5)] <- 0
       dat$dysfunction[which(raw$LIVDRUGS==1 | raw$LIVDEPRESS==1 | raw$SEPJAIL==1)] <- 1
@@ -1064,13 +1072,17 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
 
     #Adverse Childhood Experiences (ACEs) indicators
     if (year == 2022 | year==2024) {
-      #dat$maltreatment <- NA  #Sometimes experienced emotional or physical abuse, had unmet needs, did not feel loved, or witnessed IPV
-      #dat$maltreatment[which(raw$EMOTABUSE<=2 & raw$PHYSABUSE<=2 & raw$REVEMOTNEG>=4 & raw$REVPHYSNEG>=4 & raw$WITNESSIPV<=2)] <- 0
-      #dat$maltreatment[which(raw$EMOTABUSE>=3 | raw$PHYSABUSE>=3 | raw$REVEMOTNEG<=3 | raw$REVPHYSNEG<=3 | raw$WITNESSIPV>=3)] <- 1
-
-      dat$maltreatment <- NA  #Often experienced emotional or physical abuse, had unmet needs, did not feel loved, or witnessed IPV
-      dat$maltreatment[which(raw$EMOTABUSE<=3 & raw$PHYSABUSE<=3 & raw$REVEMOTNEG>=3 & raw$REVPHYSNEG>=3 & raw$WITNESSIPV<=3)] <- 0
-      dat$maltreatment[which(raw$EMOTABUSE>=4 | raw$PHYSABUSE>=4 | raw$REVEMOTNEG<=2 | raw$REVPHYSNEG<=2 | raw$WITNESSIPV>=4)] <- 1
+      dat$maltreatment <- NA  #Sometimes experienced emotional or physical abuse, had unmet needs, did not feel loved, or witnessed IPV
+      dat$maltreatment[which((raw$EMOTABUSE==1 | raw$EMOTABUSE==2) &
+                               (raw$PHYSABUSE==1 | raw$PHYSABUSE==2) &
+                               (raw$REVEMOTNEG==4 | raw$REVEMOTNEG==5) & 
+                               (raw$REVPHYSNEG==4 | raw$REVPHYSNEG==5) &
+                               (raw$WITNESSIPV==1 | raw$WITNESSIPV==2))] <- 0
+      dat$maltreatment[which((raw$EMOTABUSE==3 | raw$EMOTABUSE==4 | raw$EMOTABUSE==5) |
+                               (raw$PHYSABUSE==3 | raw$PHYSABUSE==4 | raw$PHYSABUSE==5) |
+                               (raw$REVEMOTNEG==1 | raw$REVEMOTNEG==2 | raw$REVEMOTNEG==3) | 
+                               (raw$REVPHYSNEG==1 | raw$REVPHYSNEG==2 | raw$REVPHYSNEG==3) |
+                               (raw$WITNESSIPV==3 | raw$WITNESSIPV==4 | raw$WITNESSIPV==5))] <- 1
 
       dat$dysfunction <- NA  #Had parent with substance use, mental health, or criminal justice issues
       dat$dysfunction[which(raw$LIVDRUGS==5 & raw$LIVDEPRESS==5 & raw$SEPJAIL==5)] <- 0
