@@ -533,12 +533,12 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     dat$country <- "United States"
 
     #Sampling weight
-    if (year==2002) {dat$weight <- as.numeric(substring(raw,4873,4891))}
-    if (year==2006) {dat$weight <- as.numeric(substring(raw,6150,6168))}
-    if (year==2011) {dat$weight <- as.numeric(substring(raw,4906,4922))}
-    if (year==2013) {dat$weight <- as.numeric(substring(raw,5032,5048))}
-    if (year==2015) {dat$weight <- as.numeric(substring(raw,4470,4486))}
-    if (year==2017) {dat$weight <- as.numeric(substring(raw,3787,3803))}
+    if (year==2002) {dat$weight <- as.numeric(substring(raw,4873,4890))}
+    if (year==2006) {dat$weight <- as.numeric(substring(raw,6150,6167))}
+    if (year==2011) {dat$weight <- as.numeric(substring(raw,4906,4921))}
+    if (year==2013) {dat$weight <- as.numeric(substring(raw,5032,5047))}
+    if (year==2015) {dat$weight <- as.numeric(substring(raw,4470,4485))}
+    if (year==2017) {dat$weight <- as.numeric(substring(raw,3787,3802))}
     if (year==2022) {dat$weight <- raw$WGT2022_2023}
     if (year==2024) {dat$weight <- raw$WGT2024_2025}
 
@@ -554,7 +554,7 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     #Stratum
     if (year==2002) {dat$stratum <- as.numeric(substring(raw,4892,4893))}
     if (year==2006) {dat$stratum <- as.numeric(substring(raw,6223,6225))}
-    if (year==2011) {dat$stratum <- as.numeric(substring(raw,4923,4923))}
+    if (year==2011) {dat$stratum <- as.numeric(substring(raw,4923,4925))}
     if (year==2013) {dat$stratum <- as.numeric(substring(raw,5049,5051))}
     if (year==2015) {dat$stratum <- as.numeric(substring(raw,4487,4489))}
     if (year==2017) {dat$stratum <- as.numeric(substring(raw,3804,3806))}
@@ -1020,8 +1020,8 @@ nsfg <- function(years, nonbio = TRUE, keep_source = FALSE, progress = TRUE) {
     if (year==2006) {dat$momeduc <- as.numeric(substring(raw,4031,4032))}
     if (year==2011) {dat$momeduc <- as.numeric(substring(raw,4251,4252))}
     if (year==2013) {dat$momeduc <- as.numeric(substring(raw,4098,4099))}
-    if (year==2015) {dat$momeduc <- as.numeric(substring(raw,3714,3715))}
-    if (year==2017) {dat$momeduc <- as.numeric(substring(raw,2844,2845))}
+    if (year==2015) {dat$momeduc <- as.numeric(substring(raw,3804,3805))}
+    if (year==2017) {dat$momeduc <- as.numeric(substring(raw,3714,3715))}
     if (year==2022 | year==2024) {dat$momeduc <- raw$EDUCMOM}
     dat$momeduc[which(dat$momeduc>4)] <- NA  #Missing codes
     dat$momeduc <- factor(dat$momeduc, levels = c(1:4), labels = c("Less than high school", "High school", "Some college", "BA or higher"), ordered = TRUE)
