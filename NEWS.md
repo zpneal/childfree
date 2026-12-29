@@ -6,6 +6,7 @@ output: html_document
 ## childfree 0.0.8
 
 * added support for 2024-2025 wave to `nsfg`
+* corrected an error computing family status among females in 2013-2015 wave
 
 ## childfree 0.0.7
 
